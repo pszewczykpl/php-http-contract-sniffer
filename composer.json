@@ -1,0 +1,27 @@
+{
+  "name": "pszewczykpl/php-http-contract-sniffer",
+  "description": "PHP 8.4 CLI and library for validating HTTP responses against OpenAPI 3.1 / JSON-Schema contracts with breaking-change diffing, property hooks, and asymmetric visibility.",
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Piotr Szewczyk",
+      "email": "pszewczykpl@gmail.com"
+    }
+  ],
+  "require": {
+    "php": "^8.4",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "ContractSniffer\\": "src/"
+    }
+  },
+  "bin": [
+    "bin/contract-sniffer"
+  ],
+  "scripts": {
+    "test": "php tests/run.php"
+  }
+}
