@@ -6,6 +6,7 @@ namespace ContractSniffer\Schema;
 
 use ContractSniffer\Contract\ValidationIssue;
 use ContractSniffer\Enum\Severity;
+use DateTimeImmutable;
 
 final class JsonSchemaValidator
 {
@@ -33,6 +34,10 @@ final class JsonSchemaValidator
             }
         }
 
+        if ($value === null) {
+            return $issues;
+        }
+
         if (isset($schema['enum']) && is_array($schema['enum'])) {
             $inEnum = array_any($schema['enum'], static fn (mixed $item): bool => $item === $value);
             if (!$inEnum) {
@@ -46,6 +51,13 @@ final class JsonSchemaValidator
                     Severity::ERROR,
                     $pointer,
                     sprintf('String length %d is less than minLength %d', strlen($value), $schema['minLength'])
+                );
+            }
+            if (isset($schema['format']) && is_string($schema['format']) && !$this->matchesFormat($value, $schema['format'])) {
+                $issues[] = new ValidationIssue(
+                    Severity::ERROR,
+                    $pointer,
+                    sprintf("String does not match format '%s'", $schema['format'])
                 );
             }
         }
@@ -67,10 +79,19 @@ final class JsonSchemaValidator
                     }
                 }
             }
+
             $properties = isset($schema['properties']) && is_array($schema['properties']) ? $schema['properties'] : [];
             foreach ($properties as $propName => $propSchema) {
                 if (array_key_exists($propName, $value) && is_array($propSchema)) {
                     $issues = [...$issues, ...$this->validate($value[$propName], $propSchema, $pointer . '.' . $propName)];
+                }
+            }
+
+            if (($schema['additionalProperties'] ?? true) === false) {
+                foreach (array_keys($value) as $key) {
+                    if (!array_key_exists($key, $properties)) {
+                        $issues[] = new ValidationIssue(Severity::ERROR, $pointer . '.' . $key, "Additional property '{$key}' is not allowed");
+                    }
                 }
             }
         }
@@ -82,6 +103,17 @@ final class JsonSchemaValidator
         }
 
         return $issues;
+    }
+
+    private function matchesFormat(string $value, string $format): bool
+    {
+        return match ($format) {
+            'email' => filter_var($value, FILTER_VALIDATE_EMAIL) !== false,
+            'uuid' => (bool) preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $value),
+            'date-time' => DateTimeImmutable::createFromFormat(DateTimeImmutable::ATOM, $value) !== false
+                || DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s.uP', $value) !== false,
+            default => true,
+        };
     }
 
     private function matchesType(mixed $value, string $type): bool
