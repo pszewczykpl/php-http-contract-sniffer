@@ -104,4 +104,29 @@ final class JsonSchemaValidator
 
         return $issues;
     }
+
+    private function matchesFormat(string $value, string $format): bool
+    {
+        return match ($format) {
+            'email' => filter_var($value, FILTER_VALIDATE_EMAIL) !== false,
+            'uuid' => (bool) preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $value),
+            'date-time' => DateTimeImmutable::createFromFormat(DateTimeImmutable::ATOM, $value) !== false
+                || DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s.uP', $value) !== false,
+            default => true,
+        };
+    }
+
+    private function matchesType(mixed $value, string $type): bool
+    {
+        return match ($type) {
+            'string' => is_string($value),
+            'integer' => is_int($value),
+            'number' => is_int($value) || is_float($value),
+            'boolean' => is_bool($value),
+            'null' => $value === null,
+            'array' => is_array($value) && array_is_list($value),
+            'object' => is_array($value) && ($value === [] || !array_is_list($value)),
+            default => false,
+        };
+    }
 }
