@@ -129,4 +129,9 @@ final class JsonSchemaValidator
             default => false,
         };
     }
+
+    private function isAssociativeObject(array $value): bool
+    {
+        return $value === [] || !array_is_list($value);
+    }
 }
