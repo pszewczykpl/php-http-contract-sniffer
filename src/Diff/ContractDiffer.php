@@ -101,4 +101,42 @@ final class ContractDiffer
 
         return $changes;
     }
+
+    /**
+     * @param array<string, mixed> $oldSchema
+     * @param array<string, mixed> $newSchema
+     * @return list<ContractChange>
+     */
+    private function diffResponseSchema(string $prefix, array $oldSchema, array $newSchema): array
+    {
+        $changes = [];
+        $oldProps = is_array($oldSchema['properties'] ?? null) ? $oldSchema['properties'] : [];
+        $newProps = is_array($newSchema['properties'] ?? null) ? $newSchema['properties'] : [];
+
+        foreach ($oldProps as $prop => $oldPropSchema) {
+            if (!isset($newProps[$prop])) {
+                $changes[] = new ContractChange(ChangeKind::BREAKING, $prefix . '.' . $prop, "Response field '{$prop}' was removed");
+                continue;
+            }
+            if (is_array($oldPropSchema) && is_array($newProps[$prop])) {
+                $oldTypes = $this->normalizeTypes($oldPropSchema['type'] ?? null);
+                $newTypes = $this->normalizeTypes($newProps[$prop]['type'] ?? null);
+                if ($oldTypes !== [] && $newTypes !== [] && $oldTypes !== $newTypes) {
+                    $changes[] = new ContractChange(
+                        ChangeKind::BREAKING,
+                        $prefix . '.' . $prop,
+                        sprintf("Response field '%s' type changed from %s to %s", $prop, implode('|', $oldTypes), implode('|', $newTypes))
+                    );
+                }
+            }
+        }
+
+        foreach (array_keys($newProps) as $prop) {
+            if (!isset($oldProps[$prop])) {
+                $changes[] = new ContractChange(ChangeKind::NON_BREAKING, $prefix . '.' . $prop, "Response field '{$prop}' was added");
+            }
+        }
+
+        return $changes;
+    }
 }
