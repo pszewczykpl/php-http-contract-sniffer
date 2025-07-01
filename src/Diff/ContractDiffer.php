@@ -56,4 +56,49 @@ final class ContractDiffer
 
         return $changes;
     }
+
+    /**
+     * @param array<string, mixed> $oldOp
+     * @param array<string, mixed> $newOp
+     * @return list<ContractChange>
+     */
+    private function diffOperation(string $loc, array $oldOp, array $newOp): array
+    {
+        $changes = [];
+
+        $oldReqSchema = $oldOp['requestBody']['content']['application/json']['schema'] ?? null;
+        $newReqSchema = $newOp['requestBody']['content']['application/json']['schema'] ?? null;
+        if (is_array($oldReqSchema) && is_array($newReqSchema)) {
+            $oldRequired = is_array($oldReqSchema['required'] ?? null) ? $oldReqSchema['required'] : [];
+            $newRequired = is_array($newReqSchema['required'] ?? null) ? $newReqSchema['required'] : [];
+            foreach ($newRequired as $field) {
+                if (is_string($field) && !in_array($field, $oldRequired, true)) {
+                    $changes[] = new ContractChange(ChangeKind::BREAKING, $loc . ' requestBody.' . $field, "Request property '{$field}' became required");
+                }
+            }
+        }
+
+        $oldResponses = isset($oldOp['responses']) && is_array($oldOp['responses']) ? $oldOp['responses'] : [];
+        $newResponses = isset($newOp['responses']) && is_array($newOp['responses']) ? $newOp['responses'] : [];
+
+        foreach ($oldResponses as $status => $oldResp) {
+            if (!isset($newResponses[$status]) || !is_array($newResponses[$status])) {
+                $changes[] = new ContractChange(ChangeKind::BREAKING, $loc . ' [' . $status . ']', "Response status {$status} was removed");
+                continue;
+            }
+            $oldSchema = is_array($oldResp) ? ($oldResp['content']['application/json']['schema'] ?? null) : null;
+            $newSchema = $newResponses[$status]['content']['application/json']['schema'] ?? null;
+            if (is_array($oldSchema) && is_array($newSchema)) {
+                $changes = [...$changes, ...$this->diffResponseSchema($loc . ' [' . $status . ']', $oldSchema, $newSchema)];
+            }
+        }
+
+        foreach (array_keys($newResponses) as $status) {
+            if (!isset($oldResponses[$status])) {
+                $changes[] = new ContractChange(ChangeKind::NON_BREAKING, $loc . ' [' . $status . ']', "Response status {$status} was added");
+            }
+        }
+
+        return $changes;
+    }
 }
