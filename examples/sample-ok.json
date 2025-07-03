@@ -1,0 +1,15 @@
+{
+  "method": "GET",
+  "path": "/v1/orders",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json; charset=utf-8",
+    "X-Request-Id": "550e8400-e29b-41d4-a716-446655440000"
+  },
+  "body": {
+    "orderId": "550e8400-e29b-41d4-a716-446655440000",
+    "customerEmail": "buyer@example.com",
+    "totalCents": 4900,
+    "note": null
+  }
+}

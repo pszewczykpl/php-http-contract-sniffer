@@ -1,0 +1,73 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../src/autoload.php';
+
+use ContractSniffer\Contract\ContractValidator;
+use ContractSniffer\Contract\HttpResponseSample;
+use ContractSniffer\Diff\ContractChange;
+use ContractSniffer\Diff\ContractDiffer;
+
+/**
+ * @return array<string, mixed>
+ */
+function loadJsonFile(string $path): array
+{
+    if (!is_file($path)) {
+        fwrite(STDERR, "Error: file not found: {$path}\n");
+        exit(2);
+    }
+    $raw = file_get_contents($path);
+    $decoded = json_decode((string) $raw, true);
+    if (!is_array($decoded)) {
+        fwrite(STDERR, "Error: invalid JSON in {$path}\n");
+        exit(2);
+    }
+    return $decoded;
+}
+
+$command = $argv[1] ?? '';
+
+if ($command === '' || $command === '--help' || $command === '-h') {
+    fwrite(STDOUT, "Usage:\n  contract-sniffer validate <contract.json> <sample.json>\n  contract-sniffer diff <old-contract.json> <new-contract.json>\n");
+    exit(0);
+}
+
+if ($command === 'validate' && isset($argv[2], $argv[3])) {
+    $spec = loadJsonFile($argv[2]);
+    $sample = HttpResponseSample::fromArray(loadJsonFile($argv[3]));
+    $issues = (new ContractValidator())->validateSample($spec, $sample);
+
+    if ($issues === []) {
+        fwrite(STDOUT, "OK: {$sample->method} {$sample->path} ({$sample->statusCode}) matches contract.\n");
+        exit(0);
+    }
+
+    foreach ($issues as $issue) {
+        fwrite(STDOUT, $issue->format() . "\n");
+    }
+    exit(1);
+}
+
+if ($command === 'diff' && isset($argv[2], $argv[3])) {
+    $old = loadJsonFile($argv[2]);
+    $new = loadJsonFile($argv[3]);
+    $changes = (new ContractDiffer())->diff($old, $new);
+
+    if ($changes === []) {
+        fwrite(STDOUT, "No contract changes detected.\n");
+        exit(0);
+    }
+
+    foreach ($changes as $change) {
+        fwrite(STDOUT, $change->format() . "\n");
+    }
+
+    $hasBreaking = array_any($changes, static fn (ContractChange $c): bool => $c->isBreaking);
+    exit($hasBreaking ? 1 : 0);
+}
+
+fwrite(STDERR, "Error: unknown command or missing arguments. Run with --help.\n");
+exit(2);
