@@ -21,3 +21,15 @@ return [
         Assertions::assertEquals(1, $codeBad);
         Assertions::assertContains('[ERROR]', implode("\n", $outBad));
     },
+    'cli diff returns exit 1 when breaking changes are detected' => static function (): void {
+        $bin = escapeshellarg(__DIR__ . '/../bin/contract-sniffer');
+        $v1 = escapeshellarg(__DIR__ . '/../examples/openapi-v1.json');
+        $v2 = escapeshellarg(__DIR__ . '/../examples/openapi-v2.json');
+
+        $out = [];
+        $code = 0;
+        exec("php {$bin} diff {$v1} {$v2}", $out, $code);
+        Assertions::assertEquals(1, $code);
+        Assertions::assertContains('[BREAKING]', implode("\n", $out));
+    },
+];
