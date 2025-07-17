@@ -20,4 +20,21 @@ final class Assertions
             throw new RuntimeException($message);
         }
     }
+
+    public static function assertFalse(bool $condition, string $message = 'Expected false'): void
+    {
+        if ($condition) {
+            throw new RuntimeException($message);
+        }
+    }
+
+    public static function assertContains(string $needle, string $haystack, string $message = ''): void
+    {
+        if (!str_contains($haystack, $needle)) {
+            throw new RuntimeException(
+                ($message !== '' ? $message . ': ' : '') .
+                "Expected string to contain '{$needle}'"
+            );
+        }
+    }
 }
