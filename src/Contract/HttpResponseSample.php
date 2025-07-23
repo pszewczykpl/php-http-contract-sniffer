@@ -22,10 +22,14 @@ final class HttpResponseSample
         get {
             $found = array_find(
                 array_keys($this->headers),
-                static fn (string $name): bool => strtolower($name) === 'content-type'
+                static fn (string $name): bool => strtolower(trim($name)) === 'content-type'
             );
-            return $found !== null ? (string) $this->headers[$found] : '';
+            return $found !== null ? trim((string) $this->headers[$found]) : '';
         }
+    }
+
+    public string $mediaType {
+        get => strtolower(trim(explode(';', $this->contentType)[0]));
     }
 
     /**
@@ -50,7 +54,7 @@ final class HttpResponseSample
         $headers = [];
         if (isset($data['headers']) && is_array($data['headers'])) {
             foreach ($data['headers'] as $k => $v) {
-                $headers[(string) $k] = (string) $v;
+                $headers[trim((string) $k)] = trim((string) $v);
             }
         }
 
