@@ -1,0 +1,14 @@
+{
+  "method": "GET",
+  "path": "/v1/orders",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "orderId": "not-a-uuid",
+    "customerEmail": "invalid-email",
+    "totalCents": -10,
+    "note": null
+  }
+}
