@@ -134,4 +134,15 @@ final class JsonSchemaValidator
     {
         return $value === [] || !array_is_list($value);
     }
+
+    private function describeType(mixed $value): string
+    {
+        if ($value === null) {
+            return 'null';
+        }
+        if (is_array($value)) {
+            return array_is_list($value) ? 'array' : 'object';
+        }
+        return get_debug_type($value);
+    }
 }
