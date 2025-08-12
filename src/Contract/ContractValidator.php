@@ -13,6 +13,10 @@ final class ContractValidator
         private readonly JsonSchemaValidator $schemaValidator = new JsonSchemaValidator(),
     ) {}
 
+    /**
+     * @param array<string, mixed> $openApiSpec
+     * @return list<ValidationIssue>
+     */
     public function validateSample(array $openApiSpec, HttpResponseSample $sample): array
     {
         $issues = [];
