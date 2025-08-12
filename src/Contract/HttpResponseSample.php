@@ -32,6 +32,9 @@ final class HttpResponseSample
         get => strtolower(trim(explode(';', $this->contentType)[0]));
     }
 
+    /**
+     * @param array<string, string> $headers
+     */
     public function __construct(
         string $method,
         string $path,
@@ -43,6 +46,9 @@ final class HttpResponseSample
         $this->path = $path;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function fromArray(array $data): self
     {
         $headers = [];
