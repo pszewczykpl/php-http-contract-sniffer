@@ -8,6 +8,11 @@ use ContractSniffer\Enum\ChangeKind;
 
 final class ContractDiffer
 {
+    /**
+     * @param array<string, mixed> $oldSpec
+     * @param array<string, mixed> $newSpec
+     * @return list<ContractChange>
+     */
     public function diff(array $oldSpec, array $newSpec): array
     {
         $changes = [];
@@ -52,6 +57,11 @@ final class ContractDiffer
         return $changes;
     }
 
+    /**
+     * @param array<string, mixed> $oldOp
+     * @param array<string, mixed> $newOp
+     * @return list<ContractChange>
+     */
     private function diffOperation(string $loc, array $oldOp, array $newOp): array
     {
         $changes = [];
@@ -92,6 +102,11 @@ final class ContractDiffer
         return $changes;
     }
 
+    /**
+     * @param array<string, mixed> $oldSchema
+     * @param array<string, mixed> $newSchema
+     * @return list<ContractChange>
+     */
     private function diffResponseSchema(string $prefix, array $oldSchema, array $newSchema): array
     {
         $changes = [];
@@ -125,6 +140,9 @@ final class ContractDiffer
         return $changes;
     }
 
+    /**
+     * @return list<string>
+     */
     private function normalizeTypes(mixed $type): array
     {
         if (is_string($type)) {
