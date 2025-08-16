@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Lint PHP files
+        run: find src tests -type f -name '*.php' -exec php -l {} + && php -l bin/contract-sniffer
+      - name: Run test suite
+        run: php tests/run.php
