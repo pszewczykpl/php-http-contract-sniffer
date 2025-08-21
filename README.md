@@ -28,3 +28,14 @@ php bin/contract-sniffer validate examples/openapi-v1.json examples/sample-broke
 # Diff two OpenAPI 3.1 specs for breaking changes (exits 1 if breaking)
 php bin/contract-sniffer diff examples/openapi-v1.json examples/openapi-v2.json
 ```
+
+## Docker
+
+```bash
+docker build -t contract-sniffer .
+docker run --rm contract-sniffer validate examples/openapi-v1.json examples/sample-ok.json
+```
+
+## License
+
+MIT © 2025 Piotr Szewczyk
